@@ -24,7 +24,7 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <button className="theme-button" onClick={toggle}>{theme === "dark" ? "☀ Light mode" : "☾ Dark mode"}</button>
+      <button className="theme-button" onClick={toggle}>{theme === "dark" ? "Light mode" : "Dark mode"}</button>
       <button className="logout-button" onClick={() => supabase.auth.signOut()}>Log out</button>
     </aside>
   );

@@ -2,14 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { deleteTransaction, getAccounts, getCategories, getTransactions } from "../../services/accountService";
 import "./TransactionsTable.css";
+import Icon from "./Icon";
+import { catIcon } from "../../lib/categoryIcons";
 import { fmtDate } from "../../lib/prefs";
-
-export const EMOJI: Record<string, string> = {
-  cat_snacks: "🍫", cat_games: "🎮", cat_clothes: "👕",
-  cat_salary: "💼", cat_freelance: "💻", cat_investments: "📈", cat_gifts_in: "🎁", cat_other_income: "💰",
-  cat_groceries: "🛒", cat_rent: "🏠", cat_transport: "🚗", cat_dining: "🍽️", cat_shopping: "🛍️",
-  cat_entertainment: "🎬", cat_health: "🩺", cat_education: "🎓", cat_travel: "✈️", cat_subscriptions: "💳", cat_other_expense: "🧾",
-};
 
 const hue = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
 const money = (n: number, currency: string) => {
@@ -96,7 +91,7 @@ export default function TransactionsTable({ full = false }: { full?: boolean }) 
                   </div>
                 </div>
                 <div className="tx-cat">
-                  {t.categoryId ? <><span>{EMOJI[t.categoryId] ?? "🏷️"}</span> {cats[t.categoryId] ?? "Category"}</> : <><span>📦</span> Other</>}
+                  {t.categoryId ? <><Icon src={catIcon(t.categoryId)} size={18} /> {cats[t.categoryId] ?? "Category"}</> : <><Icon src={catIcon(null)} size={18} /> Other</>}
                 </div>
                 <div className="tx-acc">
                   {acc ? <><span className="tx-acc-badge">{acc.name.charAt(0).toUpperCase()}</span> {acc.name}</> : <span className="tx-muted">—</span>}
@@ -104,7 +99,7 @@ export default function TransactionsTable({ full = false }: { full?: boolean }) 
                 <div className={`tx-amount ${income ? "income" : "expense"}`}>
                   {income ? "+" : "−"}{money(Number(t.amount), acc?.currency ?? "EUR")}
                 </div>
-                {full && <button className="btn-danger tx-del" onClick={() => remove(t.id)} aria-label="Delete transaction">✕</button>}
+                {full && <button className="btn-danger tx-del" onClick={() => remove(t.id)} aria-label="Delete transaction"><Icon src="/icons/plus-icon.svg" size={14} className="icon-x" /></button>}
               </div>
             );
           })}

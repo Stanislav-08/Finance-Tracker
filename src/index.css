@@ -93,3 +93,8 @@ button{font:inherit;cursor:pointer}.auth-button,.finish-button,.add-goal,.btn{ba
 .percentage-box.up{background:rgba(22,163,74,.14);color:var(--green)}
 .percentage-box.down{background:rgba(220,38,38,.14);color:var(--red)}
 .percentage-box.zero{background:var(--bg);color:var(--muted)}
+
+.icon-x{transform:rotate(45deg)}
+.icon-row{display:inline-flex;align-items:center;gap:8px}
+.card-value.icon-row{display:flex}
+.btn-danger{display:inline-flex;align-items:center}

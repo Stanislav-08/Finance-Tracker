@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "../lib/supabase";
 import { addPocket, deletePocket, getCategories, getPocket, type CategoryItem, type PocketItem } from "../services/accountService";
-import { EMOJI } from "../layouts/components/TransactionsTable";
+import Icon from "../layouts/components/Icon";
+import { catIcon } from "../lib/categoryIcons";
 import { fmtPct, pctClass } from "../lib/stats";
 import { fmtDate, todayISO } from "../lib/prefs";
 
@@ -72,7 +73,7 @@ export default function PocketPage() {
         <input type="number" min="0.01" step="0.01" placeholder="Amount (€)" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} required />
         <select value={f.categoryId} onChange={(e) => setF({ ...f, categoryId: e.target.value })}>
           <option value="">Other</option>
-          {cats.map((c) => <option key={c.id} value={c.id}>{EMOJI[c.id] ?? "🏷️"} {c.name}</option>)}
+          {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <input placeholder="Note (optional)" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
         <input type="date" value={f.date} max={today()} onChange={(e) => setF({ ...f, date: e.target.value })} required />
@@ -85,7 +86,7 @@ export default function PocketPage() {
           <div className="card-box"><div className={`percentage-box ${pctClass(stats.change)}`}><span>{fmtPct(stats.change)}</span></div><span>vs same time last month</span></div></div>
         <div className="widget"><h2 className="card-title">Daily average</h2><p className="card-value">{eur(stats.avg)}</p><div className="card-box">this month so far</div></div>
         <div className="widget"><h2 className="card-title">Top category</h2>
-          <p className="card-value">{stats.cat[0] ? `${EMOJI[stats.cat[0].id] ?? "📦"} ${stats.cat[0].name}` : "—"}</p>
+          <p className="card-value icon-row">{stats.cat[0] ? <><Icon src={catIcon(stats.cat[0].id)} size={22} /> {stats.cat[0].name}</> : "—"}</p>
           <div className="card-box">{stats.cat[0] ? eur(stats.cat[0].value) : "No spending yet"}</div></div>
       </div>
 
@@ -114,10 +115,10 @@ export default function PocketPage() {
             <tbody>{items.slice(0, 30).map((i) => (
               <tr key={i.id}>
                 <td>{fmtDate(i.date)}</td>
-                <td>{i.categoryId ? `${EMOJI[i.categoryId] ?? "🏷️"} ${names[i.categoryId] ?? ""}` : "📦 Other"}</td>
+                <td><span className="icon-row"><Icon src={catIcon(i.categoryId)} size={18} /> {i.categoryId ? names[i.categoryId] ?? "" : "Other"}</span></td>
                 <td>{i.note ?? ""}</td>
                 <td className="expense">−{eur(i.amount)}</td>
-                <td><button className="btn-danger" onClick={async () => { await deletePocket(uid, i.id); load(); }} aria-label="Delete">✕</button></td>
+                <td><button className="btn-danger" onClick={async () => { await deletePocket(uid, i.id); load(); }} aria-label="Delete"><Icon src="/icons/plus-icon.svg" size={14} className="icon-x" /></button></td>
               </tr>))}</tbody>
           </table>
         )}
