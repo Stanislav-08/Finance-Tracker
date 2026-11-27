@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Icon from "./Icon";
 import { supabase } from "../../lib/supabase";
 import "./Header.css";
 
@@ -16,7 +17,7 @@ export default function Header() {
       <section className="header-row">
         <h1>Welcome{name ? `, ${name}` : ""}</h1>
         <div className="profile-button">
-          <img src="/icons/profile-icon.svg" alt="" width="28" height="28" />
+          <Icon src="/icons/profile-icon.svg" size={28} />
           <div className="profile-info"><span>{name}</span><span className="profile-email">{email}</span></div>
         </div>
       </section>

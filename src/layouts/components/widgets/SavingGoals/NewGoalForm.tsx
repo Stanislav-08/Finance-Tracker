@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../../../lib/supabase.ts";
 import { createSavingsGoal } from "../../../../services/accountService";
+import Icon from "../../Icon";
 
 import "./NewGoalForm.css";
 
@@ -185,12 +186,7 @@ function NewGoalForm() {
               }
             >
               <div className="icon-box">
-                <img
-                  src={category.icon}
-                  alt={category.name}
-                  width="16"
-                  height="16"
-                />
+                <Icon src={category.icon} size={16} />
               </div>
 
               <span>{category.name}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import {
+  getContributionDay,
   getMonthlyContribution,
   updateMonthlyContribution,
 } from "../services/accountService";
@@ -10,6 +11,7 @@ import "./SettingsPage.css";
 function SettingsPage() {
   const prefs = usePrefs();
   const [amount, setAmount] = useState("0");
+  const [day, setDay] = useState("");
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -20,6 +22,8 @@ function SettingsPage() {
       if (!user) return;
       try {
         setAmount(String(await getMonthlyContribution(user.id)));
+        const d = await getContributionDay(user.id);
+        setDay(d ? String(d) : "");
       } catch (e) {
         console.error(e);
       }
@@ -35,7 +39,7 @@ function SettingsPage() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) return;
-      await updateMonthlyContribution(user.id, Number(amount));
+      await updateMonthlyContribution(user.id, Number(amount), day ? Number(day) : null);
       setMessage("Saved.");
     } catch (e) {
       console.error(e);
@@ -66,6 +70,13 @@ function SettingsPage() {
         <div className="form-group">
           <label htmlFor="mc">Monthly savings contribution (€)</label>
           <input id="mc" type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </div>
+        <div className="form-group">
+          <label htmlFor="cd">Contribution day (day of the month you set the money aside)</label>
+          <select id="cd" value={day} onChange={(e) => setDay(e.target.value)}>
+            <option value="">Not set</option>
+            {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
         </div>
         <button className="auth-button" type="submit">Save</button>
         {message && <p className="auth-message">{message}</p>}

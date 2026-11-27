@@ -15,6 +15,8 @@ import {
   getCategories,
   createTransaction,
   updateMonthlyContribution,
+  getContributionDay,
+  setContributionDay,
   getBudgets,
   upsertBudget,
   depositToGoal,
@@ -80,9 +82,11 @@ router.get("/monthly-contribution/:userId", async (req, res) => {
     const { userId } = req.params;
 
     const monthlyContribution = await getMonthlyContribution(userId);
+    const contributionDay = await getContributionDay(userId);
 
     res.json({
       monthlyContribution,
+      contributionDay,
     });
   } catch (error) {
     console.error(error);
@@ -233,11 +237,17 @@ router.put("/monthly-contribution/:userId", async (req, res) => {
       return res.status(400).json({ error: "amount must be a number >= 0" });
     }
 
+    const day = req.body.day === null || req.body.day === undefined || req.body.day === "" ? null : Number(req.body.day);
+    if (day !== null && (!Number.isInteger(day) || day < 1 || day > 31)) {
+      return res.status(400).json({ error: "day must be between 1 and 31" });
+    }
+
     const monthlyContribution = await updateMonthlyContribution(
       req.params.userId,
       amount
     );
-    res.json({ monthlyContribution });
+    await setContributionDay(req.params.userId, day);
+    res.json({ monthlyContribution, contributionDay: day });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Failed to update monthly contribution" });

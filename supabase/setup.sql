@@ -322,3 +322,6 @@ CREATE TABLE IF NOT EXISTS "PocketExpense" (
 );
 CREATE INDEX IF NOT EXISTS "PocketExpense_user_date_idx" ON "PocketExpense"("userId","date" DESC);
 ALTER TABLE "PocketExpense" ENABLE ROW LEVEL SECURITY;  -- server only
+
+-- Day of the month the user sets their monthly contribution aside (optional)
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "contributionDay" INTEGER CHECK ("contributionDay" BETWEEN 1 AND 31);

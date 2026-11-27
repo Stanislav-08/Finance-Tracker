@@ -26,3 +26,12 @@ export function expensesByCategory(txs: Tx[], names: Record<string, string>, mon
 
 export const fmtPct = (n: number) => (n > 0 ? `+${n}%` : `${n}%`);
 export const pctClass = (n: number) => (n > 0 ? "up" : n < 0 ? "down" : "zero");
+
+/** Next date a monthly contribution falls on (short months use their last day). */
+export function nextContributionDate(day: number) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const at = (y: number, m: number) => new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate()));
+  const d = at(now.getFullYear(), now.getMonth());
+  return d < today ? at(now.getFullYear(), now.getMonth() + 1) : d;
+}

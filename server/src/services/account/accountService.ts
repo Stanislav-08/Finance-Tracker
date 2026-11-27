@@ -276,3 +276,12 @@ export async function transferBetweenAccounts(userId: string, fromId: string, to
     return "OK";
   });
 }
+
+export async function getContributionDay(userId: string) {
+  const r = await prisma.$queryRaw<{ contributionDay: number | null }[]>`SELECT "contributionDay" FROM "User" WHERE "id" = ${userId}`;
+  return r[0]?.contributionDay ?? null;
+}
+
+export async function setContributionDay(userId: string, day: number | null) {
+  await prisma.$executeRaw`UPDATE "User" SET "contributionDay" = ${day} WHERE "id" = ${userId}`;
+}

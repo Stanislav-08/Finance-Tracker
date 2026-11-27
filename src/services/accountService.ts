@@ -93,14 +93,23 @@ export async function getMonthlyContribution(userId: string) {
   return data.monthlyContribution;
 }
 
+export async function getContributionDay(userId: string) {
+  const data = await request<{ monthlyContribution: number; contributionDay: number | null }>(
+    `/api/accounts/monthly-contribution/${userId}`,
+    "Failed to fetch contribution day"
+  );
+  return data.contributionDay ?? null;
+}
+
 export async function updateMonthlyContribution(
   userId: string,
-  amount: number
+  amount: number,
+  day: number | null
 ) {
   const data = await request<{ monthlyContribution: number }>(
     `/api/accounts/monthly-contribution/${userId}`,
     "Failed to update monthly contribution",
-    { method: "PUT", body: JSON.stringify({ amount }) }
+    { method: "PUT", body: JSON.stringify({ amount, day }) }
   );
   return data.monthlyContribution;
 }

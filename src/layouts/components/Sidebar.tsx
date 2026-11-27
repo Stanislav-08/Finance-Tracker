@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { NavLink } from "react-router-dom";
 import { resolvedTheme, setPrefs, usePrefs } from "../../lib/prefs";
 import { supabase } from "../../lib/supabase";
@@ -19,7 +20,7 @@ export default function Sidebar() {
       <nav className="sidebar-nav">
         {links.map(([to, label, icon]) => (
           <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")}>
-            <img src={`/icons/${icon}-icon.svg`} alt="" className="item-icon" width="22" height="22" />{label}
+            <Icon src={`/icons/${icon}-icon.svg`} />{label}
           </NavLink>
         ))}
       </nav>
