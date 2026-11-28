@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import { initTheme, usePrefs } from "./lib/prefs";
+import { useCurrency } from "./lib/currency";
 import { clearCache, prefetchAll } from "./services/accountService";
 import AppLayout from "./layouts/AppLayout";
 import AuthPage from "./pages/AuthPage";
@@ -27,6 +28,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false);
   const prefs = usePrefs();
+  const cur = useCurrency();
   const userId = session?.user.id;
 
   // Load all data once after login, so pages open instantly and fully populated.
@@ -50,7 +52,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Routes key={`${prefs.date}-${prefs.time}`}>
+      <Routes key={`${prefs.date}-${prefs.time}-${cur.base}`}>
         {!session ? <Route path="*" element={<AuthPage />} /> : (
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />

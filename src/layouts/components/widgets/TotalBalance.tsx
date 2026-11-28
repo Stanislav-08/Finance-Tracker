@@ -1,3 +1,4 @@
+import { fmtMoney } from "../../../lib/currency";
 import "./Widgets.css"
 import { fmtPct, pctClass } from "../../../lib/stats";
 import { useDashboardData } from "../../../hooks/useDashboardData";
@@ -12,7 +13,7 @@ function TotalBalance() {
             </h2>
 
             <p className="card-value">
-              €{totalBalance.toFixed(2)}
+              {fmtMoney(totalBalance)}
             </p>
 
             <div className="card-box">

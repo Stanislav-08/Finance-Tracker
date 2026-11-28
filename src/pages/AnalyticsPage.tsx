@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip, Legend } from "recharts";
 import { supabase } from "../lib/supabase";
-import { getCategories, getTransactions } from "../services/accountService";
+import { getCategories, getTransactionsBase } from "../services/accountService";
 import { expensesByCategory } from "../lib/stats";
 import MoneyFlowChart from "../layouts/components/MoneyFlowChart";
 import "./AnalyticsPage.css";
@@ -16,7 +16,7 @@ export default function AnalyticsPage() {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-      const [t, c] = await Promise.all([getTransactions(user.id), getCategories(user.id)]);
+      const [t, c] = await Promise.all([getTransactionsBase(user.id), getCategories(user.id)]);
       setTxs(t);
       setNames(Object.fromEntries(c.map((x) => [x.id, x.name])));
     })().catch(console.error);

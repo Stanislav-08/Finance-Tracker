@@ -1,6 +1,7 @@
+import { baseCurrency, fmtMoney } from "../lib/currency";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { getBudgets, getCategories, getTransactions, saveBudget, type CategoryItem } from "../services/accountService";
+import { getBudgets, getCategories, getTransactionsBase, saveBudget, type CategoryItem } from "../services/accountService";
 import { expensesByCategory } from "../lib/stats";
 import "./BudgetPage.css";
 
@@ -15,7 +16,7 @@ export default function BudgetPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
     setUid(user.id);
-    const [c, b, t] = await Promise.all([getCategories(user.id), getBudgets(user.id, month, year), getTransactions(user.id)]);
+    const [c, b, t] = await Promise.all([getCategories(user.id), getBudgets(user.id, month, year), getTransactionsBase(user.id)]);
     setCats(c.filter((x) => x.type === "expense"));
     setLimits(Object.fromEntries(b.map((x: any) => [x.categoryId, Number(x.amount)])));
     setSpent(Object.fromEntries(expensesByCategory(t, {}, now.getMonth(), year).map((x) => [x.id, x.value])));
@@ -24,7 +25,7 @@ export default function BudgetPage() {
   useEffect(() => { load().catch(console.error); }, [load]);
 
   async function set(categoryId: string) {
-    const v = prompt("Monthly budget (€):", String(limits[categoryId] ?? 0));
+    const v = prompt(`Monthly budget (${baseCurrency()}):`, String(limits[categoryId] ?? 0));
     if (v === null || !Number.isFinite(Number(v))) return;
     await saveBudget(uid, categoryId, month, year, Number(v));
     load();
@@ -40,7 +41,7 @@ export default function BudgetPage() {
           <div key={c.id} className="goal-card" style={{ marginBottom: 12 }}>
             <div className="goal-header"><h2>{c.name}</h2>
               <button onClick={() => set(c.id)}>{limit ? "Edit" : "Set"} budget</button></div>
-            <div>€{used.toFixed(2)} of €{limit.toFixed(2)}</div>
+            <div>{fmtMoney(used)} of {fmtMoney(limit)}</div>
             <div className="progress-bar"><div className="current-progress" style={{ width: `${pct}%`, background: used > limit && limit > 0 ? "#ef4444" : undefined }} /></div>
           </div>
         );

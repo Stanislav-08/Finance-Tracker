@@ -1,3 +1,4 @@
+import { fmtMoney } from "../../../lib/currency";
 import { useEffect, useState } from "react";
 import "./Widgets.css";
 import { useDashboardData } from "../../../hooks/useDashboardData";
@@ -20,7 +21,7 @@ function MonthlyContribution() {
   return (
     <div className="expenses widget">
       <h2 className="card-title">Monthly contribution</h2>
-      <p className="card-value">€{monthlyContribution.toFixed(2)}</p>
+      <p className="card-value">{fmtMoney(monthlyContribution)}</p>
       <div className="card-box">
         <span className="card-text">
           {day ? `Next contribution: ${fmtDate(nextContributionDate(day))}` : "Set a contribution day in Settings"}

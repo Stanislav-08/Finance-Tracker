@@ -1,3 +1,4 @@
+import { fmtMoney } from "../lib/currency";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -67,8 +68,8 @@ function GoalsPage() {
       const goalData: GoalData = {
         title: goal.name,
         category: goal.category.name.toUpperCase(),
-        currentAmount: `€${current.toFixed(2)}`,
-        targetAmount: `€${target.toFixed(2)}`,
+        currentAmount: fmtMoney(current),
+        targetAmount: fmtMoney(target),
         percentage,
         timeLeft: goal.deadline
           ? getTimeLeft(goal.deadline)

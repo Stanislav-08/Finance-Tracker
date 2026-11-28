@@ -1,8 +1,10 @@
+import { COMMON_CURRENCIES } from "../../../lib/currencies";
 import { useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
 function AuthForm() {
   const [username, setUsername] = useState("");
+  const [currency, setCurrency] = useState("EUR");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -22,7 +24,7 @@ function AuthForm() {
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username } },
+        options: { data: { username, currency } },
       });
 
       if (error) {
@@ -60,6 +62,14 @@ function AuthForm() {
           <div className="form-group">
             <label htmlFor="username">Username</label>
             <input id="username" value={username} onChange={(e) => setUsername(e.target.value)} required minLength={3} maxLength={30} />
+          </div>
+        )}
+        {isRegistering && (
+          <div className="form-group">
+            <label htmlFor="currency">Main currency</label>
+            <select id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+              {COMMON_CURRENCIES.map((c) => <option key={c}>{c}</option>)}
+            </select>
           </div>
         )}
         <div className="form-group">

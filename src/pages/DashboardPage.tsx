@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { getTransactions } from "../services/accountService";
+import { getTransactionsBase } from "../services/accountService";
 import MoneyFlowChart from "../layouts/components/MoneyFlowChart";
 import Header from "../layouts/components/Header";
 import "./DashboardPage.css";
@@ -15,7 +15,7 @@ import TotalSavings from "../layouts/components/widgets/TotalSavings.tsx";
 function DashboardPage() {
   const [txs, setTxs] = useState<any[]>([]);
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => user && getTransactions(user.id)).then((t) => t && setTxs(t)).catch(console.error);
+    supabase.auth.getUser().then(({ data: { user } }) => user && getTransactionsBase(user.id)).then((t) => t && setTxs(t)).catch(console.error);
   }, []);
 
   return (

@@ -1,3 +1,4 @@
+import { baseCurrency, convert, fmtMoney } from "../../lib/currency";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { deleteTransaction, getAccounts, getCategories, getTransactions } from "../../services/accountService";
@@ -97,7 +98,8 @@ export default function TransactionsTable({ full = false }: { full?: boolean }) 
                   {acc ? <><span className="tx-acc-badge">{acc.name.charAt(0).toUpperCase()}</span> {acc.name}</> : <span className="tx-muted">—</span>}
                 </div>
                 <div className={`tx-amount ${income ? "income" : "expense"}`}>
-                  {income ? "+" : "−"}{money(Number(t.amount), acc?.currency ?? "EUR")}
+                  {income ? "+" : "−"}{money(Number(t.amount), acc?.currency ?? baseCurrency())}
+                  {acc && acc.currency !== baseCurrency() && <small className="tx-sub" style={{ display: "block" }}>≈ {fmtMoney(convert(Number(t.amount), acc.currency))}</small>}
                 </div>
                 {full && <button className="btn-danger tx-del" onClick={() => remove(t.id)} aria-label="Delete transaction"><Icon src="/icons/plus-icon.svg" size={14} className="icon-x" /></button>}
               </div>

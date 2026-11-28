@@ -164,7 +164,10 @@ SET search_path = public
 AS $$
 DECLARE
   uname TEXT;
+  cur   TEXT;
 BEGIN
+  cur := upper(COALESCE(NULLIF(TRIM(NEW.raw_user_meta_data->>'currency'), ''), 'EUR'));
+  IF cur !~ '^[A-Z]{3}$' THEN cur := 'EUR'; END IF;
   uname := COALESCE(NULLIF(TRIM(NEW.raw_user_meta_data->>'username'), ''),
                     split_part(NEW.email, '@', 1));
 
@@ -173,12 +176,12 @@ BEGIN
     uname := uname || '_' || substr(NEW.id::text, 1, 4);
   END IF;
 
-  INSERT INTO "User" ("id","email","username")
-  VALUES (NEW.id::text, NEW.email, uname)
+  INSERT INTO "User" ("id","email","username","mainCurrency")
+  VALUES (NEW.id::text, NEW.email, uname, cur)
   ON CONFLICT ("id") DO NOTHING;
 
   INSERT INTO "Account" ("userId","name","currency","balance","isMain")
-  VALUES (NEW.id::text, 'Main account', 'EUR', 0, true);
+  VALUES (NEW.id::text, 'Main account', cur, 0, true);
 
   RETURN NEW;
 END;
@@ -325,3 +328,18 @@ ALTER TABLE "PocketExpense" ENABLE ROW LEVEL SECURITY;  -- server only
 
 -- Day of the month the user sets their monthly contribution aside (optional)
 ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "contributionDay" INTEGER CHECK ("contributionDay" BETWEEN 1 AND 31);
+
+-- ---------- CURRENCIES ----------
+-- The currency every total is shown in (chosen at registration, changeable in Settings)
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "mainCurrency" TEXT NOT NULL DEFAULT 'EUR';
+
+-- Daily exchange rates, EUR-based (rate = units of currency per 1 EUR). Old rows are kept as the "last known rates".
+CREATE TABLE IF NOT EXISTS "ExchangeRate" (
+  "date"      DATE NOT NULL,
+  "currency"  TEXT NOT NULL,
+  "rate"      NUMERIC(24,10) NOT NULL,
+  "fetchedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "ExchangeRate_pkey" PRIMARY KEY ("date","currency")
+);
+CREATE INDEX IF NOT EXISTS "ExchangeRate_currency_date_idx" ON "ExchangeRate"("currency","date" DESC);
+ALTER TABLE "ExchangeRate" ENABLE ROW LEVEL SECURITY;  -- server only

@@ -2,14 +2,18 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import {
   getContributionDay,
+  setMainCurrency,
   getMonthlyContribution,
   updateMonthlyContribution,
 } from "../services/accountService";
-import { setPrefs, usePrefs, type DatePref, type ThemePref, type TimePref } from "../lib/prefs";
+import { allCurrencies } from "../lib/currencies";
+import { useCurrency } from "../lib/currency";
+import { fmtDate, setPrefs, usePrefs, type DatePref, type ThemePref, type TimePref } from "../lib/prefs";
 import "./SettingsPage.css";
 
 function SettingsPage() {
   const prefs = usePrefs();
+  const cur = useCurrency();
   const [amount, setAmount] = useState("0");
   const [day, setDay] = useState("");
   const [message, setMessage] = useState("");
@@ -51,6 +55,14 @@ function SettingsPage() {
     <div className="settings-page">
       <h1>Settings</h1>
       <div className="card auth-form" style={{ maxWidth: 420, marginBottom: 20 }}>
+        <h3>Main currency</h3>
+        <div className="form-group"><label>All totals, charts and budgets are shown in this currency</label>
+          <select value={cur.base} onChange={async (e) => { try { await setMainCurrency(e.target.value); setMessage("Main currency updated."); } catch (err: any) { setMessage(err.message); } }}>
+            {allCurrencies(cur.rates).filter((c) => c in cur.rates).map((c) => <option key={c}>{c}</option>)}
+          </select></div>
+        <small style={{ color: "var(--muted)" }}>{cur.asOf ? `Exchange rates as of ${fmtDate(cur.asOf)}, updated daily.` : "Exchange rates not loaded yet."} Budgets, goals and your contribution are in the main currency, so they aren't converted if you change it.</small>
+      </div>
+      <div className="card auth-form" style={{ maxWidth: 420, marginBottom: 20 }}>
         <h3>Preferences</h3>
         <div className="form-group"><label>Theme</label>
           <select value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value as ThemePref })}>
@@ -68,7 +80,7 @@ function SettingsPage() {
       </div>
       <form className="auth-form" onSubmit={save} style={{ maxWidth: 420 }}>
         <div className="form-group">
-          <label htmlFor="mc">Monthly savings contribution (€)</label>
+          <label htmlFor="mc">Monthly savings contribution ({cur.base})</label>
           <input id="mc" type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
         </div>
         <div className="form-group">

@@ -1,3 +1,4 @@
+import { baseCurrency, fmtMoney } from "../lib/currency";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "../lib/supabase";
@@ -9,7 +10,7 @@ import { fmtDate, todayISO } from "../lib/prefs";
 
 const COLORS = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4", "#a855f7", "#ec4899", "#84cc16"];
 const DAY = 864e5;
-const eur = (n: number) => `€${n.toFixed(2)}`;
+const eur = (n: number) => fmtMoney(n);
 const today = todayISO;
 
 export default function PocketPage() {
@@ -70,7 +71,7 @@ export default function PocketPage() {
       <p style={{ color: "var(--muted)", marginTop: -8 }}>Log what you spend in cash or small purchases. There's no balance to keep up, just track the spending.</p>
 
       <form className="card toolbar" onSubmit={add}>
-        <input type="number" min="0.01" step="0.01" placeholder="Amount (€)" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} required />
+        <input type="number" min="0.01" step="0.01" placeholder={`Amount (${baseCurrency()})`} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} required />
         <select value={f.categoryId} onChange={(e) => setF({ ...f, categoryId: e.target.value })}>
           <option value="">Other</option>
           {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

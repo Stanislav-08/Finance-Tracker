@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { baseCurrency, convert, setCurrencyInfo, type CurrencyInfo } from "../lib/currency";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -226,7 +227,7 @@ export async function getSubscriptions(userId: string) {
   return (await request<{ subscriptions: any[] }>(`/api/accounts/subscriptions/${userId}`, "Failed to fetch subscriptions")).subscriptions;
 }
 
-export async function createSubscription(userId: string, body: { name: string; amount: number; billingCycle: string; nextPaymentDate: string; status?: string }) {
+export async function createSubscription(userId: string, body: { name: string; amount: number; billingCycle: string; nextPaymentDate: string; status?: string; currency?: string }) {
   await request(`/api/accounts/subscriptions/${userId}`, "Failed to create subscription", { method: "POST", body: JSON.stringify(body) });
 }
 
@@ -270,9 +271,9 @@ export const transfer = (userId: string, fromId: string, toId: string, amount: n
 export async function prefetchAll(userId: string) {
   const now = new Date();
   await Promise.allSettled([
-    getTransactions(userId), getAccounts(userId), getCategories(userId),
+    loadCurrency(), getTransactions(userId), getAccounts(userId), getCategories(userId),
     getSavingsGoals(userId), getSubscriptions(userId),
-    getTotalBalance(userId), getTotalSavings(userId), getMonthlyContribution(userId),
+    getTotalSavings(userId), getMonthlyContribution(userId),
     getBudgets(userId, now.getMonth() + 1, now.getFullYear()),
     getBankCredentials(), getBankConnections(), getPocket(userId),
   ]);
@@ -288,3 +289,28 @@ export const addPocket = (userId: string, body: { amount: number; categoryId?: s
 
 export const deletePocket = (userId: string, id: string) =>
   request(`/api/pocket/${userId}/${id}`, "Failed to delete", { method: "DELETE" });
+
+// ---- currencies ----
+export async function loadCurrency() {
+  const data = await request<CurrencyInfo>("/api/currency", "Failed to load exchange rates");
+  setCurrencyInfo(data);
+  return data;
+}
+
+export async function setMainCurrency(currency: string) {
+  await request("/api/currency/main", "Failed to change currency", { method: "PUT", body: JSON.stringify({ currency }) });
+  await loadCurrency();
+}
+
+/** Transactions with every amount converted into the main currency (from the account's own currency). */
+export async function getTransactionsBase(userId: string) {
+  const [txs, accs] = await Promise.all([getTransactions(userId), getAccounts(userId)]);
+  const cur: Record<string, string> = Object.fromEntries(accs.map((a) => [a.id, a.currency]));
+  return txs.map((t) => ({ ...t, amount: convert(Number(t.amount), cur[t.accountId] ?? baseCurrency()) }));
+}
+
+/** Total of all accounts, each converted into the main currency. */
+export async function getTotalBalanceBase(userId: string) {
+  const accs = await getAccounts(userId);
+  return accs.reduce((sum, a) => sum + convert(Number(a.balance), a.currency), 0);
+}

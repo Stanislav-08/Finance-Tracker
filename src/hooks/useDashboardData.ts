@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import {
-  getTotalBalance,
+  getTotalBalanceBase,
   getTotalSavings,
   getMonthlyContribution,
-  getTransactions,
+  getTransactionsBase,
 } from "../services/accountService";
 import { supabase } from "../lib/supabase";
 
@@ -42,10 +42,10 @@ export function useDashboardData() {
           contribution,
           transactions,
         ] = await Promise.all([
-          getTotalBalance(user.id),
+          getTotalBalanceBase(user.id),
           getTotalSavings(user.id),
           getMonthlyContribution(user.id),
-          getTransactions(user.id),
+          getTransactionsBase(user.id),
         ]);
 
         setTotalBalance(Number(balance));

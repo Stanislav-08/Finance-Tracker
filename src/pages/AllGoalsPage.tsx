@@ -1,3 +1,4 @@
+import { baseCurrency, fmtMoney } from "../lib/currency";
 import "./AllGoalsPage.css";
 import { useEffect, useState } from "react";
 import { depositToGoal, getSavingsGoals } from "../services/accountService";
@@ -21,7 +22,7 @@ function AllGoalsPage() {
   const [loading, setLoading] = useState(true);
 
   async function deposit(goalId: string) {
-    const v = Number(prompt("Amount to add (€):"));
+    const v = Number(prompt(`Amount to add (${baseCurrency()}):`));
     if (!(v > 0)) return;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
@@ -101,11 +102,11 @@ function AllGoalsPage() {
 
                 <div className="goal-amount">
                   <strong>
-                    €{current.toFixed(2)}
+                    {fmtMoney(current)}
                   </strong>
 
                   <span>
-                    of €{target.toFixed(2)}
+                    of {fmtMoney(target)}
                   </span>
                 </div>
 

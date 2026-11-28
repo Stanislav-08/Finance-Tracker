@@ -1,3 +1,4 @@
+import { fmtMoney } from "../../../lib/currency";
 import "./Widgets.css"
 import { fmtPct } from "../../../lib/stats";
 import { useDashboardData } from "../../../hooks/useDashboardData";
@@ -12,7 +13,7 @@ function Expenses() {
             </h2>
 
             <p className="card-value expense">
-              €{expenses.toFixed(2)}
+              {fmtMoney(expenses)}
             </p>
 
             <div className="card-box">
